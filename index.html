@@ -7,7 +7,7 @@
 <meta name="description" content="A personal food diary: photograph or type each meal, and Claude estimates nutrients, scores the meal and helps you spot food sensitivities.">
 <meta name="theme-color" content="#2f7a4f" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#5fbf86" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="icon" href="icon-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -21,7 +21,7 @@ h2{font-size:24px;margin-bottom:12px}h3{font-size:18px;margin-bottom:6px}
 header{background:var(--g2);color:light-dark(#fff,#0c1f14);padding:14px 10px 0}
 .wrap{max-width:1100px;margin:0 auto}
 .top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
-header h1{font-size:clamp(28px,6vw,44px)}@media(min-width:700px){nav a{font-size:15px;padding:10px 12px}}
+header h1{font-size:clamp(28px,6vw,44px)}.brand{display:flex;align-items:center;gap:8px}.brand .logo{width:1.15em;height:1.15em;flex:none}@media(min-width:700px){nav a{font-size:15px;padding:10px 12px}}
 #status{font-size:13px;background:light-dark(rgba(255,255,255,.16),rgba(0,0,0,.12));padding:4px 10px;border-radius:99px}
 .acct{display:flex;gap:8px;align-items:center}
 #signout{min-height:32px;padding:4px 12px;font-size:13px;background:light-dark(rgba(255,255,255,.16),rgba(0,0,0,.12));color:inherit;border-radius:99px}
@@ -164,7 +164,24 @@ body.out #login{display:block}body.out #app,body.out nav,body.out .acct{display:
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
 <body class="out">
 <header><div class="wrap">
-  <div class="top"><h1>Healthier</h1><div class="acct"><span id="status">Connecting…</span><button id="signout" type="button">Sign out</button></div></div>
+  <div class="top"><h1 class="brand"><svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" aria-hidden="true">
+  <style>
+    .hl-ring{fill:none;stroke:currentColor;stroke-width:3.5;stroke-linecap:round;stroke-dasharray:120;stroke-dashoffset:120;animation:hl-draw .9s cubic-bezier(.6,0,.2,1) forwards;transform:rotate(-90deg);transform-origin:24px 24px}
+    .hl-leaf{fill:currentColor;transform-origin:23px 36px;transform:scale(0);animation:hl-grow .7s .55s cubic-bezier(.3,1.6,.5,1) forwards}
+    .hl-sw{transform-origin:23px 36px;animation:hl-sway 1.6s 1.25s ease-in-out 1}
+    .hl-vein{fill:none;stroke:#f5b700;stroke-width:1.6;stroke-linecap:round;stroke-dasharray:26;stroke-dashoffset:26;animation:hl-draw .5s 1.05s ease-out forwards}
+    .hl-seed{fill:#f5b700;transform-origin:14px 33px;transform:scale(0);animation:hl-pop .45s .35s cubic-bezier(.3,1.8,.5,1) forwards}
+    @keyframes hl-draw{to{stroke-dashoffset:0}}
+    @keyframes hl-grow{to{transform:scale(1)}}
+    @keyframes hl-pop{to{transform:scale(1)}}
+    @keyframes hl-sway{0%,100%{transform:rotate(0)}30%{transform:rotate(-7deg)}65%{transform:rotate(4deg)}}
+    @media (prefers-reduced-motion:reduce){.hl-ring,.hl-leaf,.hl-vein,.hl-seed{animation:none;stroke-dashoffset:0;transform:none}.hl-ring{transform:rotate(-90deg)}}
+  </style>
+  <circle class="hl-ring" cx="24" cy="24" r="19"/>
+  <g class="hl-sw"><path class="hl-leaf" d="M23 36C9.5 32 10.5 15 34 10.5C36.5 25 31.5 33.5 23 36Z"/>
+  <path class="hl-vein" d="M23.5 34C24.5 26 27.5 19 32 13"/></g>
+  <circle class="hl-seed" cx="14" cy="33" r="3.2"/>
+</svg>Healthier</h1><div class="acct"><span id="status">Connecting…</span><button id="signout" type="button">Sign out</button></div></div>
   <nav id="nav">
     <a href="#today" data-v="today">Today</a>
     <a href="#targets" data-v="targets">My targets</a>

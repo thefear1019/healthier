@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" role="img" aria-label="Healthier logo">
+  <title>Healthier</title>
+  
+  <rect width="48" height="48" rx="11" fill="#2f7a4f"/><circle class="hl-ring" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" cx="24" cy="24" r="19"/>
+  <g class="hl-sw"><path class="hl-leaf" fill="#fff" d="M23 36C9.5 32 10.5 15 34 10.5C36.5 25 31.5 33.5 23 36Z"/>
+  <path class="hl-vein" fill="none" stroke="#f5b700" stroke-width="1.6" stroke-linecap="round" d="M23.5 34C24.5 26 27.5 19 32 13"/></g>
+  <circle class="hl-seed" fill="#f5b700" cx="14" cy="33" r="3.2"/>
+</svg>
