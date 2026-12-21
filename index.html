@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Healthier</title>
 <meta name="description" content="A personal food diary: photograph or type each meal, and Claude estimates nutrients, scores the meal and helps you spot food sensitivities.">
-<meta name="theme-color" content="#1f5135">
+<meta name="theme-color" content="#2f7a4f" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#5fbf86" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -18,15 +18,15 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-
 h1,h2,h3{font-family:Outfit,Inter,sans-serif;line-height:1.1;margin:0}
 h2{font-size:24px;margin-bottom:12px}h3{font-size:18px;margin-bottom:6px}
 .scroll{overflow-x:auto}
-header{background:var(--g);color:#f2f7f1;padding:20px 16px 0}
+header{background:var(--g2);color:light-dark(#fff,#0c1f14);padding:20px 16px 0}
 .wrap{max-width:1100px;margin:0 auto}
 .top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
 header h1{font-size:clamp(32px,6vw,48px)}
-#status{font-size:13px;background:rgba(255,255,255,.12);padding:4px 10px;border-radius:99px}
+#status{font-size:13px;background:light-dark(rgba(255,255,255,.16),rgba(0,0,0,.12));padding:4px 10px;border-radius:99px}
 .acct{display:flex;gap:8px;align-items:center}
-#signout{min-height:32px;padding:4px 12px;font-size:13px;background:rgba(255,255,255,.12);color:#fff;border-radius:99px}
+#signout{min-height:32px;padding:4px 12px;font-size:13px;background:light-dark(rgba(255,255,255,.16),rgba(0,0,0,.12));color:inherit;border-radius:99px}
 nav{display:flex;gap:4px;margin-top:16px;overflow-x:auto}
-nav a{color:#cfe2d3;text-decoration:none;padding:12px 16px;border-radius:12px 12px 0 0;font-weight:600;flex:none}
+nav a{color:light-dark(#e6f3ea,#123222);text-decoration:none;padding:12px 16px;border-radius:12px 12px 0 0;font-weight:600;flex:none}
 nav a.on{background:var(--bg);color:var(--ink)}
 main{padding:20px 16px 60px}
 section{display:none}section.on{display:block}
