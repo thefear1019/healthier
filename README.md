@@ -1,4 +1,4 @@
-# Plate log
+# Healtier
 
 A personal food diary website. Photograph or type each meal, and Claude estimates the nutrients, scores the meal and helps you spot food sensitivities. Sign in with Google or an emailed link; each person's data is private to their account.
 
@@ -26,7 +26,7 @@ A personal food diary website. Photograph or type each meal, and Claude estimate
    | `SUPABASE_ANON_KEY` | the anon / publishable key from step 1 |
    | `ANTHROPIC_API_KEY` | the key from step 2 |
    | `ALLOWED_EMAILS` | your email (comma-separate several); only these accounts can use Claude |
-3. Tap **Deploy**. Your site address appears, like `plate-log-abc.vercel.app`.
+3. Tap **Deploy**. Your site address appears, like `healtier-abc.vercel.app`.
 
 ### 4. Tell Supabase your site address
 In Supabase, open **Authentication > URL Configuration**. Set **Site URL** to your Vercel address and add the same address under **Redirect URLs**. Now the emailed sign-in link works.
