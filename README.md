@@ -44,7 +44,7 @@ Open the site in Chrome on Android, tap the menu, then **Add to Home screen**. I
 
 ## Suggestions and donations
 - Ideas sent with **Suggest an idea** land in Supabase **Table Editor > suggestions**.
-- To show the **Donate** button, put your donation page link (Ko-fi, Buy Me a Coffee, PayPal.me, or a page with your DuitNow QR) in `DONATE_URL` in `config.js`. It stays hidden while empty.
+- The **Buy me a coffee** button shows your USDT (Tron TRC20) address from `DONATE_USDT_TRC20` in `config.js`, with the QR in `donate-usdt-trc20.png` and a copy button. If you change the address, replace the QR image too. `DONATE_URL` can add an extra link (for example a buymeacoffee.com page).
 
 ## Custom domain later
 Buy a domain, then in GitHub **Settings > Pages > Custom domain** enter it and add the DNS records GitHub shows. Then update the Site URL and Redirect URLs in Supabase (step 6).

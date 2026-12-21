@@ -13,7 +13,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1a14);--card:light-dark(#f3f6f1,#18261d);--ink:light-dark(#14201a,#e9f0ea);--mute:light-dark(#566258,#9fb0a3);--line:light-dark(#dbe3d8,#2a3b30);--g:#1f5135;--g2:light-dark(#2f7a4f,#5fbf86);--y:#f5b700;--r:light-dark(#c2410c,#fb923c)}
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Outfit,Inter,sans-serif;line-height:1.1;margin:0}
 h2{font-size:24px;margin-bottom:12px}h3{font-size:18px;margin-bottom:6px}
@@ -129,7 +129,7 @@ th{font-weight:600;color:var(--mute)}
 .ib2.low .f{background:var(--y)}.ib2.hi .f{background:var(--r)}.ib2.hi .v{color:var(--r);font-weight:600}
 .ib2 .v{font-variant-numeric:tabular-nums;white-space:nowrap;font-size:13px}.ib2 .v b{font-size:14px}
 .trow{padding:6px 0;border-bottom:1px solid var(--line)}.trow .ib2{grid-template-columns:8.5em minmax(0,1fr) auto}.why{font-size:13px;margin-top:2px}
-.foot{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;padding:0 16px 32px;margin-top:-36px}.foot button,.foot .btn{display:inline-flex;align-items:center;gap:8px;text-decoration:none;min-height:40px;padding:8px 16px;font-size:14px;border-radius:99px}.foot svg{width:18px;height:18px}.btn.don{background:#e0457b;color:#fff}body.out .foot{display:none}
+.foot{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;padding:0 16px 32px;margin-top:-36px}.foot button,.foot .btn{display:inline-flex;align-items:center;gap:8px;text-decoration:none;min-height:40px;padding:8px 16px;font-size:14px;border-radius:99px}.foot svg{width:18px;height:18px}button.don{background:#ffdd00;color:#1b1400}.donbox{display:flex;flex-wrap:wrap;gap:14px;align-items:center}.donbox img{border-radius:12px;background:#fff;flex:none}.donbox>div{flex:1 1 160px;display:flex;flex-direction:column;gap:6px}#donAddr{font:600 14px ui-monospace,monospace;word-break:break-all;background:var(--card);padding:8px 10px;border-radius:8px}.warn{font-size:13px;border-left:3px solid var(--r);padding-left:10px;margin:14px 0}a.btn.alt{background:transparent;color:var(--ink);border:1.5px solid var(--line);text-decoration:none;display:inline-flex;align-items:center}body.out .foot{display:none}
 .disc{font-size:13px;color:var(--mute);border-left:3px solid var(--y);padding-left:10px;margin-top:16px}
 dialog{border:0;border-radius:16px;padding:20px;max-width:520px;width:calc(100% - 32px);background:var(--bg);color:var(--ink)}
 dialog::backdrop{background:rgba(0,0,0,.5)}
@@ -343,8 +343,16 @@ body.out #login{display:block}body.out #app,body.out nav,body.out .acct{display:
 </main>
 <footer class="wrap foot" id="foot">
   <button type="button" class="alt" id="sugOpen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.8V16h5v-.3c0-.7.4-1.4 1-1.8A6 6 0 0 0 12 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Suggest an idea</button>
-  <a class="btn don" id="donate" target="_blank" rel="noopener" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" fill="currentColor"/></svg>Donate</a>
+  <button type="button" class="don" id="donate" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V8zM17 10h1.5a2.5 2.5 0 0 1 0 5H17" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8 2.5c-.6 1 .6 1.5 0 2.5M12 2.5c-.6 1 .6 1.5 0 2.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Buy me a coffee</button>
 </footer>
+<dialog id="donDlg">
+  <h3>Buy me a coffee</h3>
+  <p class="mute" style="margin-top:0">Thank you for helping keep Healthier running. You can donate USDT from any crypto wallet or exchange.</p>
+  <div class="donbox"><img src="donate-usdt-trc20.png" alt="QR code of the USDT TRC20 address" width="180" height="180">
+    <div><span class="mute">USDT on Tron (TRC20)</span><code id="donAddr"></code><button type="button" class="alt" id="donCopy">Copy address</button></div></div>
+  <p class="warn">Send only <b>USDT</b> on the <b>Tron (TRC20)</b> network. Coins sent on any other network are lost.</p>
+  <div class="row"><a class="btn alt" id="donLink" target="_blank" rel="noopener" hidden>Other ways to donate</a><button type="button" id="donClose">Close</button></div>
+</dialog>
 <dialog id="sugDlg"><form id="sugForm">
   <h3>Help improve Healthier</h3>
   <p class="mute" style="margin-top:0">What would make the app better for you? A feature, a bug, anything.</p>

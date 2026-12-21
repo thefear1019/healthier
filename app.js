@@ -634,7 +634,16 @@ route();drawSyms();fillProfile();
 boot();
 
 /* ---------- suggestions and donate ---------- */
-if(/^https:\/\//.test(CFG.DONATE_URL||'')){$('donate').href=CFG.DONATE_URL;$('donate').hidden=false}
+const DON_ADDR=String(CFG.DONATE_USDT_TRC20||''),DON_URL=/^https:\/\//.test(CFG.DONATE_URL||'')?CFG.DONATE_URL:'';
+if(DON_ADDR||DON_URL)$('donate').hidden=false;
+$('donAddr').textContent=DON_ADDR;if(!DON_ADDR)document.querySelector('#donDlg .donbox').hidden=document.querySelector('#donDlg .warn').hidden=true;
+if(DON_URL){$('donLink').href=DON_URL;$('donLink').hidden=false}
+$('donate').addEventListener('click',()=>{if(!DON_ADDR&&DON_URL){open(DON_URL,'_blank','noopener');return}$('donCopy').textContent='Copy address';$('donDlg').showModal()});
+$('donClose').addEventListener('click',()=>$('donDlg').close());
+$('donCopy').addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText(DON_ADDR);$('donCopy').textContent='Copied ✓'}
+  catch(e){const r=document.createRange();r.selectNodeContents($('donAddr'));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);$('donCopy').textContent='Selected, tap Copy'}
+});
 $('sugOpen').addEventListener('click',()=>{$('sugMsg').textContent='';$('sugDlg').showModal();$('sugText').focus()});
 $('sugClose').addEventListener('click',()=>$('sugDlg').close());
 $('sugForm').addEventListener('submit',async e=>{
