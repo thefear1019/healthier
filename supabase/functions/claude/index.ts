@@ -1,0 +1,49 @@
+// Supabase Edge Function "claude": keeps ANTHROPIC_API_KEY secret and only answers signed-in, allowed users.
+import Anthropic from 'npm:@anthropic-ai/sdk';
+import { createClient } from 'npm:@supabase/supabase-js@2';
+
+const client = new Anthropic({ apiKey: Deno.env.get('ANTHROPIC_API_KEY') });
+const MODEL = Deno.env.get('CLAUDE_MODEL') || 'claude-opus-5-5';
+const cors = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+};
+const reply = (status: number, body: unknown) =>
+  new Response(JSON.stringify(body), { status, headers: { ...cors, 'Content-Type': 'application/json' } });
+
+Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
+  if (req.method !== 'POST') return reply(405, { error: 'POST only' });
+
+  const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_ANON_KEY')!, {
+    global: { headers: { Authorization: req.headers.get('Authorization') ?? '' } },
+  });
+  const { data: { user } } = await sb.auth.getUser();
+  if (!user) return reply(401, { error: 'not_signed_in' });
+  const allowed = (Deno.env.get('ALLOWED_EMAILS') || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
+  if (allowed.length && !allowed.includes(String(user.email || '').toLowerCase())) return reply(403, { error: 'not_granted' });
+
+  const { messages, json, tier } = await req.json().catch(() => ({}));
+  if (!Array.isArray(messages) || !messages.length) return reply(400, { error: 'no_messages' });
+
+  try {
+    const response = await client.beta.messages.create({
+      model: MODEL,
+      max_tokens: 16000,
+      betas: ['server-side-fallback-2026-07-01'],
+      fallbacks: 'default',
+      output_config: { effort: tier === 'complex' ? 'high' : 'medium' },
+      system: json ? 'Reply with one valid JSON object only. No markdown fences, no text before or after it.' : undefined,
+      messages,
+    } as any);
+    if (response.stop_reason === 'refusal') return reply(422, { error: 'refused' });
+    const text = response.content.filter((b: any) => b.type === 'text').map((b: any) => b.text).join('');
+    return reply(200, { text });
+  } catch (e) {
+    if (e instanceof Anthropic.RateLimitError) return reply(429, { error: 'rate_limited' });
+    if (e instanceof Anthropic.AuthenticationError) return reply(500, { error: 'bad_api_key' });
+    if (e instanceof Anthropic.APIError) return reply(502, { error: 'claude_error', detail: e.message });
+    return reply(500, { error: 'server_error' });
+  }
+});

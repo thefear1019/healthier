@@ -1,4 +1,6 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js';
+const HOME=location.origin+location.pathname;
 
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -24,11 +26,12 @@ let sb=null,session=null,started=false;
 /* ---------- Claude, through our own server ---------- */
 const blobB64=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(b)});
 async function callClaude(messages,json,tier){
-  const tok=(await sb.auth.getSession()).data.session?.access_token;
-  const r=await fetch('/api/claude',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify({messages,json,tier})});
-  const d=await r.json().catch(()=>({}));
-  if(!r.ok){const e=new Error(d.error||'failed');e.code=r.status===429?'rate_limited':r.status===403?'not_granted':d.error;throw e}
-  return d.text||'';
+  const{data,error}=await sb.functions.invoke('claude',{body:{messages,json,tier}});
+  if(error){
+    let st=error.context?.status,d={};try{d=await error.context.json()}catch(e){}
+    const e=new Error(d.error||'failed');e.code=st===429?'rate_limited':st===403?'not_granted':d.error;throw e;
+  }
+  return data?.text||'';
 }
 async function toMessages(p,o){
   if(Array.isArray(p))return p;
@@ -51,24 +54,22 @@ function makeSample(){
 /* ---------- sign in and storage (Supabase) ---------- */
 async function boot(){
   render();
-  let cfg;
-  try{cfg=await (await fetch('/api/config')).json()}catch(e){}
-  if(!cfg?.supabaseUrl){$('lMsg').textContent='The site is not set up yet: add SUPABASE_URL and SUPABASE_ANON_KEY in Vercel.';return}
-  sb=createClient(cfg.supabaseUrl,cfg.supabaseAnonKey,{auth:{flowType:'pkce'}});
+  if(!/^https:/.test(SUPABASE_URL)){$('lMsg').textContent='The site is not set up yet: put your Supabase URL and key in config.js.';return}
+  sb=createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{flowType:'pkce'}});
   sb.auth.onAuthStateChange((ev,s)=>{if(s&&!started)start(s);if(ev==='SIGNED_OUT')location.reload()});
   const s=(await sb.auth.getSession()).data.session;
   if(s)start(s);else document.body.classList.add('out');
 }
 $('gLogin').addEventListener('click',async()=>{
   if(!sb)return;
-  const{error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin}});
+  const{error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:HOME}});
   if(error)$('lMsg').textContent='Google sign-in failed: '+error.message;
 });
 $('eForm').addEventListener('submit',async e=>{
   e.preventDefault();if(!sb)return;
   const email=$('eMail').value.trim();if(!email)return;
   $('eBtn').disabled=true;$('lMsg').textContent='Sending…';
-  const{error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin}});
+  const{error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:HOME}});
   $('eBtn').disabled=false;
   $('lMsg').textContent=error?'Could not send: '+error.message:'Check your email and tap the link to sign in.';
 });
@@ -161,7 +162,7 @@ function cleanMeal(r){
   if(!items.some(i=>NUT.some(([k])=>i.n[k]))&&r?.n){m.items=items.map(({n,...i})=>i);m.base=cleanN(r.n);m.pct=100}
   m.n=mealTotals(m);return m;
 }
-const errMsg=(e,def)=>e?.code==='rate_limited'?'Too many requests. Wait a minute and try again.':e?.code==='not_granted'?'This account is not allowed to use Claude on this site.':e?.code==='bad_api_key'?'The Claude API key on the server is missing or wrong.':def;
+const errMsg=(e,def)=>e?.code==='rate_limited'?'Too many requests. Wait a minute and try again.':e?.code==='not_granted'?'This account is not allowed to use Claude on this site.':e?.code==='bad_api_key'?'The Claude API key in Supabase is missing or wrong.':def;
 $('analyze').addEventListener('click',async()=>{
   const btn=$('analyze'),note=$('mnote').value.trim(),img=canImg?photo:null;
   btn.disabled=true;$('amsg').innerHTML='<span class="spin"></span> Looking at your meal…';
