@@ -175,7 +175,7 @@ $('analyze').addEventListener('click',async()=>{
       if(ago||mt){const x=parseDay(addDays(day,-ago));if(mt)x.setHours(+mt[1],+mt[2]);else x.setHours(dd.getHours(),dd.getMinutes());if(x<=now)dd=x}}
     const m=cleanMeal(r);m.kind='meal';m.t=dd.getTime();m.day=dkey(dd);m.note=note;m.thumb=thumb||'';
     const id='m-'+m.t+'-'+Math.random().toString(36).slice(2,6);
-    docs[id]=m;await store.put(id,m);
+    docs[id]=m;lastNew=id;setTimeout(()=>{lastNew=null;renderMeals()},4000);await store.put(id,m);
     clearForm();$('amsg').textContent='Saved: '+m.name+'. Set how much of each you had.';
     openMeal(id);
   }catch(e){$('amsg').textContent=errMsg(e,'Analysis failed. Try again.');updAnalyze()}
@@ -264,9 +264,9 @@ function renderTips(){
 }
 
 /* ---------- meal history ---------- */
-let showDays=7;
+let showDays=7,lastNew=null;
 const tm=t=>new Date(t).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
-const mealRow=m=>`<button class="mrow" data-open="${esc(m.id)}">${m.thumb&&m.thumb.startsWith('data:image/jpeg')?`<img src="${esc(m.thumb)}" alt="">`:'<span class="ph"></span>'}
+const mealRow=m=>`<button class="mrow${m.id===lastNew?' new':''}" data-open="${esc(m.id)}">${m.thumb&&m.thumb.startsWith('data:image/jpeg')?`<img src="${esc(m.thumb)}" alt="">`:'<span class="ph"></span>'}
   <span class="mt"><strong>${slotOf(new Date(m.t))} <span class="mute">(${tm(m.t)})</span></strong><span class="mn">${esc(m.name)}</span></span>
   <span class="mk"><span class="score" style="background:${scColor(m.score)}">${m.score}</span><span class="mute">${Math.round(num(m.n?.kcal))} kcal</span></span></button>`;
 function renderMeals(){
@@ -625,7 +625,7 @@ $('askNew').addEventListener('click',()=>{chat=[];drawChat();$('askMsg').textCon
 
 /* ---------- routing ---------- */
 const VIEWS=['today','checkin','targets','insights','profile'];
-function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'today';VIEWS.forEach(x=>$('v-'+x).classList.toggle('on',x===v));document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v))}
+function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'today';const sec=$('v-'+v);if(!sec.classList.contains('on')){sec.classList.add('anim');clearTimeout(sec._t);sec._t=setTimeout(()=>sec.classList.remove('anim'),1200)}VIEWS.forEach(x=>$('v-'+x).classList.toggle('on',x===v));document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v))}
 addEventListener('hashchange',route);
 function render(){renderToday();renderChecks();renderTargets();renderInsights();drawFocus();updAnalyze()}
 $('cday').value=dkey(new Date());
