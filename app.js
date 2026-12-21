@@ -55,19 +55,26 @@ function makeSample(){
 /* ---------- sign in and storage (Supabase) ---------- */
 async function boot(){
   render();
-  if(!/^https:/.test(SUPABASE_URL)){$('lMsg').textContent='The site is not set up yet: put your Supabase URL and key in config.js.';return}
+  if(!/^https:/.test(SUPABASE_URL)){$('lMsg').textContent=notReady;return}
   sb=createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{flowType:'pkce'}});
   sb.auth.onAuthStateChange((ev,s)=>{if(s&&!started)start(s);if(ev==='SIGNED_OUT')location.reload()});
   const s=(await sb.auth.getSession()).data.session;
   if(s)start(s);else document.body.classList.add('out');
 }
+const notReady='Sign-in is not switched on yet. The site owner still needs to connect Supabase (steps 1 and 2 of the setup guide).';
 $('gLogin').addEventListener('click',async()=>{
-  if(!sb)return;
-  const{error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:HOME}});
-  if(error)$('lMsg').textContent='Google sign-in failed: '+error.message;
+  if(!sb){$('lMsg').textContent=notReady;return}
+  $('gLogin').disabled=true;$('lMsg').textContent='Opening Google…';
+  try{
+    const st=await fetch(SUPABASE_URL+'/auth/v1/settings',{headers:{apikey:SUPABASE_ANON_KEY}}).then(r=>r.ok?r.json():null);
+    if(st&&st.external&&!st.external.google){$('lMsg').textContent='Google sign-in is not switched on yet. Use the email link below for now.';return}
+    const{error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:HOME}});
+    if(error)$('lMsg').textContent='Google sign-in failed: '+error.message;
+  }catch(e){$('lMsg').textContent='Could not reach the sign-in service. Check your connection and try again.'}
+  finally{$('gLogin').disabled=false}
 });
 $('eForm').addEventListener('submit',async e=>{
-  e.preventDefault();if(!sb)return;
+  e.preventDefault();if(!sb){$('lMsg').textContent=notReady;return}
   const email=$('eMail').value.trim();if(!email)return;
   $('eBtn').disabled=true;$('lMsg').textContent='Sending…';
   const{error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:HOME}});
