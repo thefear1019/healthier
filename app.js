@@ -412,10 +412,31 @@ Return JSON only: {"food": short name, "portion": string, "n": {${nutSpec}}, "ta
 /* ---------- check-in ---------- */
 let cur={};
 function loadCheck(){const c=docs['c-'+$('cday').value];cur={...(c?.s||{})};$('cnote').value=c?.note||'';drawSyms();$('cmsg').textContent=c?'Saved earlier, edit and save again.':''}
+const SYMINFO={'skin flare':'New, redder or bigger patches of rough, scaly or raised skin','itch':'Urge to scratch your skin or scalp','bloating':'Full, tight or swollen belly, or lots of gas','fatigue':'Tiredness that rest or sleep does not fix','joint pain':'Aching, stiff or swollen joints, often fingers, knees or back',
+'scalp flaking':'Flakes or thick scale on the scalp','hives':'Raised itchy welts that come and go within hours','headache':'Pain or pressure in the head','heartburn':'Burning in the chest or throat, often after eating','stomach pain':'Cramps or an ache in the belly','diarrhoea':'Loose, watery or urgent stools','constipation':'Hard stools or fewer than usual','nausea':'Feeling sick or queasy','brain fog':'Hard to focus, slow or forgetful','poor sleep':'Trouble falling asleep, waking up a lot, or not feeling rested','low mood':'Feeling down, anxious or irritable','dry or sore eyes':'Gritty, dry, red or sore eyes','mouth ulcers':'Small painful sores inside the mouth','runny or blocked nose':'Sneezing, runny or stuffy nose'};
+const LEVELS=[['None','not at all today'],['Barely','you notice it only if you think about it'],['Mild','noticeable, but it does not bother you much'],['Moderate','it bothers you and is hard to ignore'],['Severe','it gets in the way of your day or your sleep'],['Worst','as bad as it gets, it stops you doing things']];
+const symInfo=s=>SYMINFO[s.toLowerCase()]||'';
+const lvl=v=>`${v} ${LEVELS[v][0]}: ${LEVELS[v][1]}`;
 function drawSyms(){
-  $('syms').innerHTML=symList().map((s,i)=>`<div class="sym"><span>${esc(s)}</span><div class="sev" role="group" aria-label="${esc(s)}">${[0,1,2,3,4,5].map(v=>`<button data-s="${i}" data-v="${v}" class="${cur[s]===v?'on'+(v>=3?' h':''):''}" aria-pressed="${cur[s]===v}">${v}</button>`).join('')}</div></div>`).join('')+'<p class="mute">0 none, 5 worst.</p>';
+  const list=symList(),have=new Set(list.map(s=>s.toLowerCase()));
+  const more=Object.keys(SYMINFO).filter(k=>!have.has(k));
+  $('syms').innerHTML=list.map((s,i)=>{const v=cur[s];return `<div class="sym"><strong>${esc(s)}</strong><div class="sev" role="group" aria-label="${esc(s)}">${[0,1,2,3,4,5].map(n=>`<button data-s="${i}" data-v="${n}" title="${esc(lvl(n))}" aria-label="${esc(s)}: ${esc(lvl(n))}" class="${v===n?'on'+(n>=3?' h':''):''}" aria-pressed="${v===n}">${n}</button>`).join('')}</div>${symInfo(s)?`<small class="mute sd">${esc(symInfo(s))}</small>`:''}${v!=null&&LEVELS[v]?`<p class="lvm${v>=3?' h':''}">${esc(lvl(v))}</p>`:''}</div>`}).join('')
+  +`<details class="legend"><summary class="mute">What 0 to 5 mean</summary><ul>${LEVELS.map((x,n)=>`<li><b>${n} ${x[0]}</b>: ${x[1]}</li>`).join('')}</ul></details>`
+  +`<div class="addsym"><span class="mute">Add a symptom to track</span><div class="chips">${more.map(k=>`<button type="button" class="chip" data-addsym="${esc(k)}" title="${esc(SYMINFO[k])}">+ ${esc(k[0].toUpperCase()+k.slice(1))}</button>`).join('')}</div>
+  <div class="row" style="margin-top:8px"><input id="symNew" placeholder="Or type your own, e.g. dandruff" style="flex:1 1 160px"><button type="button" class="alt" id="symNewBtn">Add</button></div></div>`;
 }
-$('syms').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;cur[symList()[b.dataset.s]]=Number(b.dataset.v);drawSyms()});
+async function addSym(name){
+  name=String(name||'').trim().replace(/,/g,' ').slice(0,40);if(!name)return;
+  const list=symList();if(list.some(s=>s.toLowerCase()===name.toLowerCase()))return;
+  if(list.length>=10){$('cmsg').textContent='You can track up to 10. Remove one under My health first.';return}
+  prof={...prof,sym:[...list,name[0].toUpperCase()+name.slice(1)].join(', ')};$('pSym').value=prof.sym;drawSyms();
+  if(store)try{await store.put('profile',{...prof,kind:'profile'});$('cmsg').textContent='Added '+name+'.'}catch(e){$('cmsg').textContent='Could not save.'}
+}
+$('syms').addEventListener('click',e=>{
+  const a=e.target.closest('[data-addsym]');if(a){addSym(a.dataset.addsym);return}
+  if(e.target.closest('#symNewBtn')){addSym($('symNew').value);return}
+  const b=e.target.closest('[data-s]');if(!b)return;cur[symList()[b.dataset.s]]=Number(b.dataset.v);drawSyms()});
+$('syms').addEventListener('keydown',e=>{if(e.target.id==='symNew'&&e.key==='Enter'){e.preventDefault();addSym(e.target.value)}});
 $('cday').addEventListener('change',loadCheck);
 $('csave').addEventListener('click',async()=>{
   const k=$('cday').value;if(!k||!store)return;
