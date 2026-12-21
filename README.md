@@ -42,6 +42,10 @@ In Supabase, open **Authentication > URL Configuration**. Set **Site URL** to `h
 ### 8. Put it on your home screen
 Open the site in Chrome on Android, tap the menu, then **Add to Home screen**. It opens like an app, and the camera button works directly.
 
+## Suggestions and donations
+- Ideas sent with **Suggest an idea** land in Supabase **Table Editor > suggestions**.
+- To show the **Donate** button, put your donation page link (Ko-fi, Buy Me a Coffee, PayPal.me, or a page with your DuitNow QR) in `DONATE_URL` in `config.js`. It stays hidden while empty.
+
 ## Custom domain later
 Buy a domain, then in GitHub **Settings > Pages > Custom domain** enter it and add the DNS records GitHub shows. Then update the Site URL and Redirect URLs in Supabase (step 6).
 

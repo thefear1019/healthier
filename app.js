@@ -1,5 +1,6 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js';
+import * as CFG from './config.js';
+const { SUPABASE_URL, SUPABASE_ANON_KEY } = CFG;
 const HOME=location.origin+location.pathname;
 
 const $=id=>document.getElementById(id);
@@ -631,3 +632,16 @@ function render(){renderToday();renderChecks();renderTargets();renderInsights();
 $('cday').value=dkey(new Date());
 route();drawSyms();fillProfile();
 boot();
+
+/* ---------- suggestions and donate ---------- */
+if(/^https:\/\//.test(CFG.DONATE_URL||'')){$('donate').href=CFG.DONATE_URL;$('donate').hidden=false}
+$('sugOpen').addEventListener('click',()=>{$('sugMsg').textContent='';$('sugDlg').showModal();$('sugText').focus()});
+$('sugClose').addEventListener('click',()=>$('sugDlg').close());
+$('sugForm').addEventListener('submit',async e=>{
+  e.preventDefault();const text=$('sugText').value.trim();if(!text||!sb||!session)return;
+  $('sugSend').disabled=true;$('sugMsg').textContent='Sending…';
+  const{error}=await sb.from('suggestions').insert({text,email:session.user.email||null});
+  $('sugSend').disabled=false;
+  if(error){$('sugMsg').textContent='Could not send. Try again.';return}
+  $('sugText').value='';$('sugMsg').textContent='Thank you! Your idea was sent.';
+});
