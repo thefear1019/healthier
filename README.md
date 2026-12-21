@@ -2,7 +2,7 @@
 
 A personal food diary website. Photograph or type each meal, and Claude estimates the nutrients, scores the meal and helps you spot food sensitivities. Sign in with Google or an emailed link; each person's data is private to their account.
 
-- **Website:** GitHub Pages (free), at `https://thefear1019.github.io/plate-log/`.
+- **Website:** GitHub Pages (free), at `https://thefear1019.github.io/healthier/`.
 - **Login, data and the Claude call:** Supabase (free). Row-level security means each account only sees its own rows. The Claude API key lives only in a Supabase Edge Function secret, never in this code.
 
 ## Setup (about 20 minutes, works from a phone browser)
@@ -26,18 +26,25 @@ On GitHub, open `config.js`, tap the pencil, replace the two `PASTE_...` placeho
    | Name | Value |
    |---|---|
    | `ANTHROPIC_API_KEY` | the key from step 3 |
-   | `ALLOWED_EMAILS` | your email (comma-separate several); only these accounts can use Claude |
+   | `UNLIMITED_EMAILS` | your own email, so the daily limit never applies to you |
+   | `DAILY_LIMIT` | optional, Claude requests each other person gets per day (default 20) |
+   | `ALLOWED_EMAILS` | optional. Leave it out so anyone can sign up and use the app. Set it to a list of emails to allow only those people |
 
-### 5. Turn on GitHub Pages
-In the GitHub repo, open **Settings > Pages**, set **Source** to **Deploy from a branch**, pick **main** and **/ (root)**, and **Save**. After a minute the site is live at `https://thefear1019.github.io/plate-log/`.
+   Anyone who signs in uses **your** Claude credit. The daily limit caps that, and you can also set a monthly spend limit in console.anthropic.com under **Limits**.
+
+### 5. Make the repo public, rename it and turn on GitHub Pages
+1. In the GitHub repo, open **Settings**. Under **Repository name** type `healthier` and tap **Rename**.
+2. At the bottom of **Settings**, in **Danger Zone**, tap **Change visibility** and choose **Public**.
+3. Open **Settings > Pages**, set **Source** to **Deploy from a branch**, pick **main** and **/ (root)**, and **Save**. After a minute the site is live at `https://thefear1019.github.io/healthier/`.
 
 ### 6. Tell Supabase your site address
-In Supabase, open **Authentication > URL Configuration**. Set **Site URL** to `https://thefear1019.github.io/plate-log/` and add the same address under **Redirect URLs**. Now the emailed sign-in link works.
+In Supabase, open **Authentication > URL Configuration**. Set **Site URL** to `https://thefear1019.github.io/healthier/` and add the same address under **Redirect URLs**. Now the emailed sign-in link works.
 
 ### 7. Optional: Google sign-in
 1. In Google Cloud Console (console.cloud.google.com), create a project, then **APIs & Services > OAuth consent screen** (External, add your email as a test user), then **Credentials > Create credentials > OAuth client ID** (Web application).
 2. Under **Authorized redirect URIs**, add `https://<your-project>.supabase.co/auth/v1/callback`.
 3. Copy the client ID and secret into Supabase **Authentication > Sign In / Providers > Google** and turn it on.
+4. So anyone (not just test users) can use Google sign-in, go back to **OAuth consent screen** and tap **Publish app**.
 
 ### 8. Put it on your home screen
 Open the site in Chrome on Android, tap the menu, then **Add to Home screen**. It opens like an app, and the camera button works directly.

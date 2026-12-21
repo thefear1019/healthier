@@ -30,7 +30,7 @@ async function callClaude(messages,json,tier){
   const{data,error}=await sb.functions.invoke('claude',{body:{messages,json,tier}});
   if(error){
     let st=error.context?.status,d={};try{d=await error.context.json()}catch(e){}
-    const e=new Error(d.error||'failed');e.code=st===429?'rate_limited':st===403?'not_granted':d.error;throw e;
+    const e=new Error(d.error||'failed');e.code=d.error==='daily_limit'?'daily_limit':st===429?'rate_limited':st===403?'not_granted':d.error;throw e;
   }
   return data?.text||'';
 }
@@ -163,7 +163,7 @@ function cleanMeal(r){
   if(!items.some(i=>NUT.some(([k])=>i.n[k]))&&r?.n){m.items=items.map(({n,...i})=>i);m.base=cleanN(r.n);m.pct=100}
   m.n=mealTotals(m);return m;
 }
-const errMsg=(e,def)=>e?.code==='rate_limited'?'Too many requests. Wait a minute and try again.':e?.code==='not_granted'?'This account is not allowed to use Claude on this site.':e?.code==='bad_api_key'?'The Claude API key in Supabase is missing or wrong.':def;
+const errMsg=(e,def)=>e?.code==='daily_limit'?'You have used today\'s free Claude requests. They reset tomorrow.':e?.code==='rate_limited'?'Too many requests. Wait a minute and try again.':e?.code==='not_granted'?'This account is not allowed to use Claude on this site.':e?.code==='bad_api_key'?'The Claude API key in Supabase is missing or wrong.':def;
 $('analyze').addEventListener('click',async()=>{
   const btn=$('analyze'),note=$('mnote').value.trim(),img=canImg?photo:null;
   btn.disabled=true;$('amsg').innerHTML='<span class="spin"></span> Looking at your meal…';

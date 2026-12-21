@@ -24,3 +24,20 @@ create table if not exists public.suggestions (
 alter table public.suggestions enable row level security;
 drop policy if exists "send own" on public.suggestions;
 create policy "send own" on public.suggestions for insert with check (auth.uid() = user_id);
+
+-- Daily count of Claude requests per person, used by the Edge Function's DAILY_LIMIT.
+create table if not exists public.usage (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  day date not null default (now() at time zone 'Asia/Kuala_Lumpur')::date,
+  n int not null default 0,
+  primary key (user_id, day)
+);
+alter table public.usage enable row level security; -- no policies: only the server can touch it
+create or replace function public.bump_usage(p_user uuid) returns int
+language sql security definer set search_path = public as $$
+  insert into public.usage (user_id, day, n) values (p_user, (now() at time zone 'Asia/Kuala_Lumpur')::date, 1)
+  on conflict (user_id, day) do update set n = public.usage.n + 1
+  returning n;
+$$;
+revoke all on function public.bump_usage(uuid) from public, anon, authenticated;
+grant execute on function public.bump_usage(uuid) to service_role;
