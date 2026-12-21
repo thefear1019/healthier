@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plate log</title>
+<meta name="description" content="A personal food diary: photograph or type each meal, and Claude estimates nutrients, scores the meal and helps you spot food sensitivities.">
+<meta name="theme-color" content="#1f5135">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1a14);--card:light-dark(#f3f6f1,#18261d);--ink:light-dark(#14201a,#e9f0ea);--mute:light-dark(#566258,#9fb0a3);--line:light-dark(#dbe3d8,#2a3b30);--g:#1f5135;--g2:light-dark(#2f7a4f,#5fbf86);--y:#f5b700;--r:light-dark(#c2410c,#fb923c)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;line-height:1.1;margin:0}
+h2{font-size:24px;margin-bottom:12px}h3{font-size:18px;margin-bottom:6px}
+.scroll{overflow-x:auto}
+header{background:var(--g);color:#f2f7f1;padding:20px 16px 0}
+.wrap{max-width:1100px;margin:0 auto}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+header h1{font-size:clamp(32px,6vw,48px)}
+#status{font-size:13px;background:rgba(255,255,255,.12);padding:4px 10px;border-radius:99px}
+.acct{display:flex;gap:8px;align-items:center}
+#signout{min-height:32px;padding:4px 12px;font-size:13px;background:rgba(255,255,255,.12);color:#fff;border-radius:99px}
+nav{display:flex;gap:4px;margin-top:16px;overflow-x:auto}
+nav a{color:#cfe2d3;text-decoration:none;padding:12px 16px;border-radius:12px 12px 0 0;font-weight:600;flex:none}
+nav a.on{background:var(--bg);color:var(--ink)}
+main{padding:20px 16px 60px}
+section{display:none}section.on{display:block}
+.card{background:var(--card);border-radius:16px;padding:16px;margin-bottom:16px}
+.grid{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:820px){.grid{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}}
+button,.btn{font:600 15px Inter,sans-serif;min-height:44px;padding:10px 16px;border-radius:12px;border:0;background:var(--g);color:#fff;cursor:pointer}
+button.alt{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+button.y{background:var(--y);color:#1b1400}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+input,textarea,select{font:16px Inter,sans-serif;width:100%;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+textarea{min-height:70px;resize:vertical}
+label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.mute{color:var(--mute);font-size:14px}
+.todaycard{background:var(--g);color:#f2f7f1}.todaycard .mute{color:#cfe2d3}.todaycard .stat{background:rgba(255,255,255,.1)}.todaycard button.alt{color:#fff;border-color:rgba(255,255,255,.35)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.mrow{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;text-align:left;background:none;color:var(--ink);border-radius:0;border-bottom:1px solid var(--line);padding:8px 4px;font-weight:400}
+.mrow img,.mrow .ph{width:44px;height:44px;border-radius:10px;object-fit:cover;background:var(--line)}
+.mt{display:flex;flex-direction:column}.mn{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mk{display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-size:13px}
+.dayblk{margin-top:14px;padding-top:6px}
+.dayblk:first-child{margin-top:4px}
+.dayhd{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:4px 12px;width:100%;text-align:left;background:var(--bg);color:var(--ink);border-radius:12px;padding:10px 12px;font-weight:400}
+.dayhd .dn{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dayhd .dk{flex:none;font-size:13px}
+.dayblk.sel .dayhd{box-shadow:inset 4px 0 0 var(--g2)}
+#preview{width:96px;height:96px;object-fit:cover;border-radius:14px;display:none;flex:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{font-size:13px;padding:3px 10px;border-radius:99px;background:var(--line)}
+.chip.w{background:var(--y);color:#1b1400;font-weight:600}
+button.chip{min-height:36px;font-weight:500;color:var(--ink);background:var(--line)}
+button.chip.on{background:var(--g);color:#fff}
+.score{font:700 15px Outfit,sans-serif;padding:2px 9px;border-radius:8px;color:#fff;display:inline-block}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.stat{background:var(--bg);border-radius:12px;padding:10px 12px}
+.stat b{display:block;font:700 28px Outfit,sans-serif}
+.bar{display:grid;grid-template-columns:8.5em minmax(0,1fr) 4.2em;gap:8px;align-items:center;font-size:14px;padding:4px 0}
+.bar .t{height:12px;background:var(--line);border-radius:6px;overflow:hidden}
+.bar .f{display:block;height:100%;background:var(--g2);border-radius:6px}
+.bar.low .f{background:var(--y)}.bar.hi .f{background:var(--r)}
+.bar .v{text-align:right;font-variant-numeric:tabular-nums}
+.bar.low .lb,.bar.hi .lb{font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mute)}
+.sym{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.sev{display:flex;gap:4px}
+.sev button{min-width:40px;min-height:40px;padding:0;background:var(--bg);color:var(--ink);border:1.5px solid var(--line)}
+.sev button.on{background:var(--g);color:#fff;border-color:var(--g)}
+.sev button.on.h{background:var(--r);border-color:var(--r)}
+.report p{margin:6px 0}.report ul{margin:6px 0;padding-left:20px}
+.big{font-size:clamp(44px,9vw,72px)}
+.macro{display:flex;height:56px;border-radius:14px;overflow:hidden;font-size:14px;font-weight:600}
+.macro div{display:flex;flex-direction:column;justify-content:center;padding:0 10px;color:#fff;white-space:nowrap;overflow:hidden}
+.adj{font-size:12px;padding:1px 8px;border-radius:99px;background:var(--y);color:#1b1400;font-weight:600;margin-left:6px}
+.chat-q{background:var(--g);color:#fff;border-radius:14px 14px 4px 14px;padding:8px 12px;margin:10px 0 6px auto;max-width:85%;width:fit-content}
+.chat-a{background:var(--bg);border-radius:14px 14px 14px 4px;padding:10px 12px;max-width:95%}
+.chat-a p{margin:0 0 8px}.chat-a p:last-child{margin:0}
+.focus{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.focus label{display:flex;gap:10px;align-items:center;margin:0;padding:10px 12px;background:var(--bg);border-radius:12px;font-weight:500;cursor:pointer;min-height:48px}
+.focus input{width:22px;height:22px;flex:none;accent-color:var(--g2)}
+.focus small{display:block;color:var(--mute);font-weight:400}
+.px{min-height:36px;width:36px;padding:0;background:none;color:var(--mute);font-size:22px;line-height:1;border-radius:10px}
+.px:hover{background:var(--line)}
+.addit{display:flex;gap:8px;margin-top:6px}.addit input{flex:1;min-height:40px;padding:8px 10px}.addit button{min-height:40px;padding:6px 14px}
+.pr{display:grid;grid-template-columns:minmax(0,1fr) auto 36px;grid-template-areas:"n v x" "r r r";column-gap:8px;gap:8px;align-items:center;padding:4px 0;border-top:1px solid var(--line)}
+.pn{grid-area:n;line-height:1.3;font-size:15px;padding-top:6px}.pn .mute{font-size:13px;margin-left:6px}
+.pr input[type=range]{grid-area:r}.pv{grid-area:v}.px{grid-area:x}
+.pr input[type=range]{padding:0;border:0;height:34px;accent-color:var(--g2);background:none;width:100%}
+.pv{font-weight:600;color:var(--g2);white-space:nowrap;font-size:14px;text-align:right}
+.addc{padding:10px}
+.mb{display:block;height:5px;border-radius:3px;background:rgba(255,255,255,.2);margin-top:4px;overflow:hidden}.mb span{display:block;height:100%;background:#f5b700}.of{display:block;font-size:11px;font-weight:400;font-family:Inter,sans-serif}
+.todaycard .stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.todaycard .stat{padding:6px 8px}.todaycard .stat b{font-size:22px}.todaycard .stat .mute{font-size:12px}
+.addrow{display:flex;gap:8px;align-items:flex-end}
+.ib{flex:none;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--g2);cursor:pointer;margin:0}
+.ib svg{width:26px;height:26px}
+.addrow #preview{width:44px;height:44px;border-radius:10px}
+.addrow textarea{flex:1;min-height:44px;height:44px;padding:10px 12px;line-height:1.4;resize:none;overflow:hidden}
+.addrow textarea::placeholder{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.addrow button{flex:none;padding:10px 14px}
+#drop.over{background:var(--line)}
+.dlgbar{position:sticky;top:0;float:right;z-index:3;display:flex;gap:8px;margin:-6px -6px -44px 0}
+.dlgx.ok{background:#2f7a4f}
+.dtrow{display:flex;gap:6px;margin-top:8px;align-items:center}.dtrow input{min-height:40px;padding:6px 4px;font-size:15px}.dtrow #mdate{flex:1.3}.dtrow #mtimeT{flex:1;min-width:118px}.dtrow button{min-height:40px;width:34px;padding:0;flex:none;font-size:20px}
+#dlg.nophoto .dlgbar{margin-bottom:4px;margin-left:8px}
+.dlgx{width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:28px;line-height:1}
+.tgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.tbtn{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;background:var(--bg);color:var(--ink);border:2px solid transparent;border-radius:14px;font-weight:600;font-size:12px;line-height:1.2;text-align:center}
+.tbtn[aria-expanded=true]{border-color:var(--g2)}
+.tic{position:relative;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:light-dark(#fdecdf,#3a2216);color:#5a3a1a}
+.tbtn.up .tic{background:light-dark(#e3f1e6,#173323);color:#1f5135}
+.tic svg{width:32px;height:32px}
+.tic i{position:absolute;right:-4px;bottom:-4px;width:20px;height:20px;border-radius:50%;font-style:normal;font-size:12px;color:#fff;background:var(--r);display:flex;align-items:center;justify-content:center}
+.tbtn.up .tic i{background:#2f7a4f}
+.tl{display:block}
+.tdet{margin-top:8px;padding:10px 12px;background:var(--bg);border-radius:12px;font-size:14px}.tdet b{display:block;margin-bottom:2px}
+.ib2{display:grid;grid-template-columns:6.5em minmax(0,1fr) auto;gap:8px;align-items:center;font-size:14px;padding:3px 0}
+.ib2 .t{height:10px;background:var(--line);border-radius:5px;overflow:hidden}.ib2 .f{display:block;height:100%;background:var(--g2);border-radius:5px}
+.ib2.low .f{background:var(--y)}.ib2.hi .f{background:var(--r)}.ib2.hi .v{color:var(--r);font-weight:600}
+.ib2 .v{font-variant-numeric:tabular-nums;white-space:nowrap;font-size:13px}.ib2 .v b{font-size:14px}
+.trow{padding:6px 0;border-bottom:1px solid var(--line)}.trow .ib2{grid-template-columns:8.5em minmax(0,1fr) auto}.why{font-size:13px;margin-top:2px}
+.disc{font-size:13px;color:var(--mute);border-left:3px solid var(--y);padding-left:10px;margin-top:16px}
+dialog{border:0;border-radius:16px;padding:20px;max-width:520px;width:calc(100% - 32px);background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+.spin{display:inline-block;width:18px;height:18px;border:3px solid currentColor;border-right-color:transparent;border-radius:50%;animation:s 1s linear infinite;vertical-align:middle}
+@keyframes s{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}}
+/* login */
+#login{display:none;max-width:420px;margin:24px auto}
+body.out #login{display:block}body.out #app,body.out nav,body.out .acct{display:none}
+.gbtn{width:100%;display:flex;gap:10px;align-items:center;justify-content:center;background:#fff;color:#1f1f1f;border:1.5px solid var(--line)}
+.gbtn svg{width:20px;height:20px}
+.or{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:13px;margin:16px 0 4px}.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.bar{grid-template-columns:7em minmax(0,1fr) 3.6em}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body class="out">
+<header><div class="wrap">
+  <div class="top"><h1>Plate log</h1><div class="acct"><span id="status">Connecting…</span><button id="signout" type="button">Sign out</button></div></div>
+  <nav id="nav">
+    <a href="#today" data-v="today">Today</a>
+    <a href="#checkin" data-v="checkin">How I feel</a>
+    <a href="#targets" data-v="targets">My targets</a>
+    <a href="#insights" data-v="insights">Insights &amp; ask</a>
+    <a href="#profile" data-v="profile">My health</a>
+  </nav>
+</div></header>
+
+<div id="login" class="wrap" style="padding:0 16px">
+  <div class="card">
+    <h2>Sign in</h2>
+    <p class="mute" style="margin-top:0">Your meals, check-ins and health details are saved to your own account and only you can see them.</p>
+    <button type="button" class="gbtn" id="gLogin"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.7 6c4.5-4.2 6.9-10.3 6.9-17.7z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.1 1.4-4.9 2.3-8.2 2.3-6.2 0-11.5-4.2-13.4-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>Continue with Google</button>
+    <div class="or">or</div>
+    <form id="eForm">
+      <label for="eMail">Email</label>
+      <input id="eMail" type="email" autocomplete="email" required placeholder="you@example.com">
+      <button type="submit" id="eBtn" style="width:100%;margin-top:10px">Email me a sign-in link</button>
+    </form>
+    <p id="lMsg" class="mute" role="status"></p>
+  </div>
+</div>
+
+<main class="wrap" id="app">
+
+<section id="v-today">
+  <div class="card todaycard">
+    <div class="row" style="justify-content:space-between;flex-wrap:nowrap">
+      <button class="alt" id="prev" aria-label="Previous day">‹</button>
+      <div style="text-align:center;flex:1"><h2 id="dayTitle" style="margin:0;font-size:clamp(28px,6vw,40px)">Today</h2><div id="daySub" class="mute" style="font-size:16px"></div></div>
+      <button class="alt" id="next" aria-label="Next day">›</button>
+    </div>
+    <div class="stats" id="dayStats" style="margin-top:14px"></div>
+  </div>
+  <div class="card addc" id="drop">
+    <div class="addrow">
+      <label class="ib" for="cam" title="Camera" aria-label="Take a photo"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="12" width="38" height="28" rx="6" fill="none" stroke="currentColor" stroke-width="3.5"/><path d="M17 12l3-5h8l3 5" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/><circle cx="24" cy="26" r="7" fill="#f5b700"/></svg></label>
+      <label class="ib" for="file" title="Gallery" aria-label="Choose a photo"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="8" width="36" height="32" rx="5" fill="none" stroke="currentColor" stroke-width="3.5"/><circle cx="17" cy="18" r="4" fill="#f5b700"/><path d="M8 36l11-11 8 8 5-5 9 9" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/></svg></label>
+      <img id="preview" alt="Meal preview">
+      <label for="mnote" class="sr" id="slotLbl">Add a meal</label>
+      <textarea id="mnote" rows="1" placeholder="Add a meal"></textarea>
+      <button id="analyze" disabled aria-label="Analyze and save">Add</button>
+    </div>
+    <div class="row" id="addFoot" style="margin-top:6px;display:none"><span id="amsg" class="mute" style="flex:1"></span><button class="alt" id="clear" style="min-height:36px;padding:4px 12px">Clear</button></div>
+    <input type="file" id="cam" accept="image/*" capture="environment" hidden><input type="file" id="file" accept="image/*" hidden>
+  </div>
+  <div class="card" id="intakeCard"><div class="row" style="justify-content:space-between"><h3 id="intakeH" style="margin:0">Daily intake</h3><a href="#targets" class="mute" style="font-size:13px">My targets</a></div><div id="intake" style="margin-top:8px"></div>
+    <details><summary class="mute" style="font-size:14px;cursor:pointer;padding:6px 0">Vitamins and minerals</summary><div id="intakeMore"></div></details></div>
+  <div class="card" id="tipsCard" style="display:none"><h3 id="tipsH" style="margin-bottom:10px">Tips for today</h3><div id="tips"></div></div>
+  <div class="grid">
+    <div class="card"><h3>Meals by day</h3><div id="meals"></div></div>
+    <div class="card">
+      <h3>Day summary</h3>
+      <div id="dayBars" hidden></div>
+      <div class="row"><button class="y" id="sumBtn">Summarize my day</button><span id="sumMsg" class="mute"></span></div>
+      <div id="daySum" class="report"></div>
+    </div>
+  </div>
+</section>
+
+<section id="v-checkin">
+  <div class="grid">
+    <div class="card">
+      <h2>How do you feel?</h2>
+      <p class="mute" style="margin-top:0">Rate each once a day, even on good days. A 0 matters: it's how the app tells which foods are fine.</p>
+      <label for="cday">Day</label>
+      <input type="date" id="cday">
+      <div id="syms" style="margin-top:12px"></div>
+      <label for="cnote">Notes</label>
+      <textarea id="cnote" placeholder="e.g. new patch on elbow, slept badly, stressful day"></textarea>
+      <div class="row" style="margin-top:10px"><button id="csave">Save check-in</button><span id="cmsg" class="mute"></span></div>
+    </div>
+    <div class="card">
+      <h3>Recent check-ins</h3>
+      <div class="scroll"><table class="stack" id="ctable"></table></div>
+    </div>
+  </div>
+</section>
+
+<section id="v-targets">
+  <div class="card hero">
+    <p class="mute" id="tBasis" style="margin:0"></p>
+    <div class="row" style="align-items:flex-end;gap:16px;margin:6px 0 14px"><h2 class="big" id="tKcal" style="margin:0"></h2><span class="mute">a normal day for you</span></div>
+    <div class="macro" id="tMacro"></div>
+    <p id="tWarn" class="mute" style="margin:12px 0 0"></p>
+  </div>
+  <div class="card">
+    <div class="row" style="justify-content:space-between"><h3 style="margin:0">Your daily targets</h3><span class="mute" id="tDay"></span></div>
+    <div id="tTable" style="margin-top:8px"></div>
+  </div>
+  <div class="card">
+    <div class="row" style="justify-content:space-between"><h3 style="margin:0">Adjust for my conditions</h3><div class="row"><button class="y" id="adjBtn">Ask me</button><button class="alt" id="adjClear">Reset</button></div></div>
+    <p id="adjMsg" class="mute"></p>
+    <div id="adjList" class="report"></div>
+    <p class="disc">Standard targets come from US and Canadian dietary reference intakes for your age and sex. Adjustments are suggestions to discuss with your doctor, not prescriptions.</p>
+  </div>
+</section>
+
+<section id="v-insights">
+  <div class="card askcard">
+    <h2>Ask anything about your eating</h2>
+    <p class="mute" style="margin-top:0">Claude reads your meals, check-ins, targets and health profile before answering.</p>
+    <div class="chips" id="askSug"></div>
+    <div id="chat"></div>
+    <form id="askForm" class="row" style="margin-top:10px;flex-wrap:nowrap">
+      <label for="askIn" class="sr">Your question</label>
+      <textarea id="askIn" placeholder="e.g. Why do I feel tired after lunch? Is my protein enough?" style="min-height:52px;height:52px"></textarea>
+      <button id="askBtn" type="submit">Ask</button>
+    </form>
+    <div class="row" style="margin-top:6px"><span id="askMsg" class="mute"></span><button class="alt" id="askNew" type="button" style="margin-left:auto;min-height:36px;padding:4px 12px">New chat</button></div>
+  </div>
+  <div class="card">
+    <h2>What to analyse</h2>
+    <p class="mute" style="margin-top:0">Tick what you want Claude to look at. It shapes your meal notes, the chat and the 3-week analysis.</p>
+    <div class="focus" id="focus"></div>
+    <div class="row" style="margin-top:8px"><input id="fAdd" placeholder="Add your own, e.g. caffeine and sleep" style="flex:1 1 180px"><button class="alt" id="fAddBtn" type="button">Add</button><span id="fMsg" class="mute"></span></div>
+  </div>
+  <div class="card">
+    <h2 id="insHead">Your last 7 days</h2>
+    <div class="stats" id="insStats"></div>
+  </div>
+  <div class="grid">
+    <div class="card" id="cNut">
+      <h3>Nutrients, average per day</h3>
+      <p class="mute" style="margin:0 0 8px">Share of your daily target (see My targets), from days with logged meals. Yellow is low, orange is over a limit.</p>
+      <div id="insBars"></div>
+    </div>
+    <div class="card" id="cSens">
+      <h3>Food sensitivity watch</h3>
+      <p class="mute" style="margin:0 0 8px">Worst symptom rating on the day you ate a food and the day after, against days you didn't. Needs at least 3 of each.</p>
+      <div class="scroll"><table class="stack" id="sens"></table></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="row" style="justify-content:space-between"><h3 style="margin:0">Claude's analysis</h3><button class="y" id="repBtn">Analyze my last 3 weeks</button></div>
+    <p id="repMsg" class="mute"></p>
+    <div id="report" class="report"></div>
+    <p class="disc">This is an estimate from photos and patterns, not a diagnosis. Talk to your doctor or a dietitian before cutting out food groups or starting supplements, especially vitamin K if you take blood thinners.</p>
+  </div>
+</section>
+
+<section id="v-profile">
+  <div class="grid">
+    <div class="card">
+      <h2>My health</h2>
+      <p class="mute" style="margin-top:0">Claude reads this with every meal and analysis.</p>
+      <div class="row"><div style="flex:1 1 120px"><label for="pAge">Age</label><input id="pAge" type="number" inputmode="numeric"></div>
+      <div style="flex:1 1 140px"><label for="pSex">Sex</label><select id="pSex"><option value="">Prefer not to say</option><option>Female</option><option>Male</option><option>Other</option></select></div></div>
+      <div class="row"><div style="flex:1 1 120px"><label for="pH">Height (cm)</label><input id="pH" type="number" inputmode="decimal"></div>
+      <div style="flex:1 1 120px"><label for="pW">Weight (kg)</label><input id="pW" type="number" inputmode="decimal"></div></div>
+      <div class="row"><div style="flex:1 1 160px"><label for="pAct">Activity</label><select id="pAct"><option value="1.2">Mostly sitting</option><option value="1.375">Light (walks, 1-3 workouts a week)</option><option value="1.55">Moderate (3-5 workouts a week)</option><option value="1.725">Very active</option></select></div>
+      <div style="flex:1 1 160px"><label for="pWg">Weight goal</label><select id="pWg"><option value="0">Keep my weight</option><option value="-500">Lose about 0.5 kg a week</option><option value="-250">Lose slowly</option><option value="300">Gain weight</option></select></div></div>
+      <label for="pCond">Conditions and details</label>
+      <textarea id="pCond" placeholder="e.g. psoriasis on elbows and scalp, flares in winter"></textarea>
+      <label for="pMeds">Medications and supplements</label>
+      <textarea id="pMeds" placeholder="e.g. methotrexate weekly, vitamin D 1000 IU"></textarea>
+      <label for="pAll">Known allergies or foods you avoid</label>
+      <input id="pAll" placeholder="e.g. shellfish, vegetarian">
+      <label for="pSym">Symptoms to rate each day (comma separated)</label>
+      <input id="pSym" placeholder="Skin flare, Itch, Bloating, Fatigue, Joint pain">
+    </div>
+    <div class="card">
+      <h3>Goals</h3>
+      <div class="chips" id="goals"></div>
+      <label for="pGoal">Other goals</label>
+      <input id="pGoal" placeholder="e.g. reduce inflammation, eat more vegetables">
+      <h3 style="margin-top:18px">Foods to test for sensitivity</h3>
+      <p class="mute" style="margin:0">Tap to watch. Every meal is tagged, and Insights compares how you felt.</p>
+      <div class="chips" id="suspects"></div>
+      <div class="row" style="margin-top:8px"><input id="pAdd" placeholder="Add a food, e.g. tomato" style="flex:1 1 160px"><button class="alt" id="addSus">Add</button></div>
+      <div class="row" style="margin-top:18px"><button id="psave">Save profile</button><span id="pmsg" class="mute"></span></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<dialog id="dlg"><div class="dlgbar"><button type="button" class="dlgx ok" id="dlgOk" aria-label="Save and close" title="Save">✓</button><button type="button" class="dlgx" id="dlgX" aria-label="Close" title="Close">×</button></div><div id="dlgBody"></div></dialog>
+
+<script type="module" src="/app.js"></script>
+</body>
+</html>
