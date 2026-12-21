@@ -32,6 +32,10 @@ On GitHub, open `config.js`, tap the pencil, replace the two `PASTE_...` placeho
 
    Anyone who signs in uses **your** Claude credit. The daily limit caps that, and you can also set a monthly spend limit in console.anthropic.com under **Limits**.
 
+### 4b. Your Admin page
+1. Deploy a second function the same way: name it exactly `admin` and paste everything from `supabase/functions/admin/index.ts`.
+2. Add the secret `ADMIN_EMAILS` with your email. An **Admin** tab then appears only when you sign in with that email: everyone's sign-ups, Claude use today and this week, meals logged, suggestions (mark done or delete), and a per-person daily limit (0 blocks someone).
+
 ### 5. Make the repo public, rename it and turn on GitHub Pages
 1. In the GitHub repo, open **Settings**. Under **Repository name** type `healthier` and tap **Rename**.
 2. At the bottom of **Settings**, in **Danger Zone**, tap **Change visibility** and choose **Public**.

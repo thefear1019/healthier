@@ -28,8 +28,10 @@ Deno.serve(async (req) => {
   if (allowed.length && !allowed.includes(email)) return reply(403, { error: 'not_granted' });
   // Daily limit per person (DAILY_LIMIT, default 20 Claude requests a day). UNLIMITED_EMAILS skip it (put your own email there).
   if (!list('UNLIMITED_EMAILS').includes(email)) {
-    const limit = Number(Deno.env.get('DAILY_LIMIT') || 20);
     const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
+    const { data: own } = await admin.from('user_limits').select('daily_limit').eq('user_id', user.id).maybeSingle();
+    const limit = own ? own.daily_limit : Number(Deno.env.get('DAILY_LIMIT') || 20);
+    if (limit === 0) return reply(403, { error: 'not_granted' });
     const { data: used, error } = await admin.rpc('bump_usage', { p_user: user.id });
     if (error) return reply(500, { error: 'server_error', detail: 'usage table missing: run supabase/setup.sql' });
     if (used > limit) return reply(429, { error: 'daily_limit', limit });

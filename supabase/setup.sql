@@ -41,3 +41,11 @@ language sql security definer set search_path = public as $$
 $$;
 revoke all on function public.bump_usage(uuid) from public, anon, authenticated;
 grant execute on function public.bump_usage(uuid) to service_role;
+
+-- Admin page: per-person daily limit overrides (0 blocks a person) and a done flag on suggestions.
+create table if not exists public.user_limits (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  daily_limit int not null check (daily_limit >= 0)
+);
+alter table public.user_limits enable row level security; -- server only
+alter table public.suggestions add column if not exists done boolean not null default false;

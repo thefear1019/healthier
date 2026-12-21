@@ -100,6 +100,7 @@ async function start(s){
     loadProfile();render();
   }).subscribe();
   loadProfile();render();loadCheck();
+  checkAdmin();
 }
 let profLoaded=false;
 function loadProfile(){
@@ -625,13 +626,39 @@ $('askIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.pre
 $('askNew').addEventListener('click',()=>{chat=[];drawChat();$('askMsg').textContent=''});
 
 /* ---------- routing ---------- */
-const VIEWS=['today','checkin','targets','insights','profile'];
+const VIEWS=['today','checkin','targets','insights','profile','admin'];
 function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'today';const sec=$('v-'+v);if(!sec.classList.contains('on')){sec.classList.add('anim');clearTimeout(sec._t);sec._t=setTimeout(()=>sec.classList.remove('anim'),1200)}VIEWS.forEach(x=>$('v-'+x).classList.toggle('on',x===v));document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v))}
-addEventListener('hashchange',route);
+addEventListener('hashchange',()=>{route();if(location.hash==='#admin')loadAdmin()});
 function render(){renderToday();renderChecks();renderTargets();renderInsights();drawFocus();updAnalyze()}
 $('cday').value=dkey(new Date());
 route();drawSyms();fillProfile();
 boot();
+
+/* ---------- admin (only ADMIN_EMAILS, checked on the server) ---------- */
+async function adm(action,extra){const{data,error}=await sb.functions.invoke('admin',{body:{action,...extra}});if(error)throw error;return data}
+async function checkAdmin(){try{const d=await adm('whoami');if(d?.admin){$('adminTab').hidden=false;if(location.hash==='#admin')loadAdmin()}}catch(e){}}
+const fdt=t=>t?new Date(t).toLocaleDateString(undefined,{day:'numeric',month:'short'}):'–';
+async function loadAdmin(){
+  if(!sb||$('adminTab').hidden)return;
+  $('admMsg').innerHTML='<span class="spin"></span> Loading…';
+  try{
+    const d=await adm('overview');
+    const P=d.people||[],S=d.suggestions||[];
+    $('admMsg').textContent='Only you can see this page. Normal limit: '+d.defaultLimit+' Claude requests per person a day.';
+    $('admStats').innerHTML=[['People',P.length],['Active this week',P.filter(p=>p.week).length],['Claude requests today',P.reduce((a,p)=>a+p.today,0)],['New ideas',S.filter(x=>!x.done).length]].map(([a,b])=>`<div class="stat"><span class="mute">${a}</span><b>${b}</b></div>`).join('');
+    $('admPeople').innerHTML=P.length?`<thead><tr><th>Email</th><th>Joined</th><th>Last in</th><th>Meals</th><th>Today</th><th>7 days</th><th>Own limit</th><th></th></tr></thead><tbody>${P.map(p=>`<tr><td>${esc(p.email||'–')}</td><td>${fdt(p.created)}</td><td>${fdt(p.last)}</td><td>${p.meals}</td><td>${p.today}</td><td>${p.week}</td><td><input class="lim" type="number" min="0" inputmode="numeric" data-lim="${esc(p.id)}" value="${p.limit??''}" placeholder="${d.defaultLimit}" aria-label="Daily limit for ${esc(p.email||'')}"></td><td>${p.today?`<button class="alt" type="button" data-reset="${esc(p.id)}" style="min-height:34px;padding:4px 10px;font-size:13px">Reset today</button>`:''}</td></tr>`).join('')}</tbody>`:'<tr><td class="mute">No one has signed up yet.</td></tr>';
+    $('admSug').innerHTML=S.length?S.map(x=>`<div class="sugi${x.done?' done':''}"><span class="mute">${esc(x.email||'someone')} · ${esc(new Date(x.created_at).toLocaleString())}</span><p>${esc(x.text)}</p><div class="row"><button class="alt" type="button" data-sdone="${x.id}" data-v="${x.done?0:1}">${x.done?'Mark as new':'Mark done'}</button><button class="alt" type="button" data-sdel="${x.id}">Delete</button></div></div>`).join(''):'<p class="mute">No suggestions yet.</p>';
+  }catch(e){$('admMsg').textContent='Could not load. Check the admin function is deployed in Supabase.'}
+}
+$('admRefresh').addEventListener('click',loadAdmin);
+$('admPeople').addEventListener('change',async e=>{const id=e.target.dataset.lim;if(!id)return;
+  try{await adm('set_limit',{user_id:id,limit:e.target.value===''?null:Number(e.target.value)});$('admMsg').textContent=e.target.value==='0'?'Blocked from Claude.':'Limit saved.'}catch(x){$('admMsg').textContent='Could not save.'}});
+$('admPeople').addEventListener('click',async e=>{const id=e.target.closest('[data-reset]')?.dataset.reset;if(!id)return;try{await adm('reset_today',{user_id:id});loadAdmin()}catch(x){$('admMsg').textContent='Could not reset.'}});
+$('admSug').addEventListener('click',async e=>{
+  const d=e.target.closest('[data-sdone]'),x=e.target.closest('[data-sdel]');
+  try{if(d){await adm('suggestion_done',{id:Number(d.dataset.sdone),done:d.dataset.v==='1'});loadAdmin()}
+  if(x){if(!x.dataset.sure){x.dataset.sure=1;x.textContent='Tap again to delete';return}await adm('suggestion_delete',{id:Number(x.dataset.sdel)});loadAdmin()}}catch(err){$('admMsg').textContent='Could not save.'}
+});
 
 /* ---------- suggestions and donate ---------- */
 const DON_ADDR=String(CFG.DONATE_USDT_TRC20||''),DON_URL=/^https:\/\//.test(CFG.DONATE_URL||'')?CFG.DONATE_URL:'';

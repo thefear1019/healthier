@@ -130,6 +130,7 @@ th{font-weight:600;color:var(--mute)}
 .ib2 .v{font-variant-numeric:tabular-nums;white-space:nowrap;font-size:13px}.ib2 .v b{font-size:14px}
 .trow{padding:6px 0;border-bottom:1px solid var(--line)}.trow .ib2{grid-template-columns:8.5em minmax(0,1fr) auto}.why{font-size:13px;margin-top:2px}
 .foot{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;padding:0 16px 32px;margin-top:-36px}.foot button,.foot .btn{display:inline-flex;align-items:center;gap:8px;text-decoration:none;min-height:40px;padding:8px 16px;font-size:14px;border-radius:99px}.foot svg{width:18px;height:18px}button.don{background:#ffdd00;color:#1b1400}.donbox{display:flex;flex-wrap:wrap;gap:14px;align-items:center}.donbox img{border-radius:12px;background:#fff;flex:none}.donbox>div{flex:1 1 160px;display:flex;flex-direction:column;gap:6px}#donAddr{font:600 14px ui-monospace,monospace;word-break:break-all;background:var(--card);padding:8px 10px;border-radius:8px}.warn{font-size:13px;border-left:3px solid var(--r);padding-left:10px;margin:14px 0}a.btn.alt{background:transparent;color:var(--ink);border:1.5px solid var(--line);text-decoration:none;display:inline-flex;align-items:center}body.out .foot{display:none}
+.lim{width:5.5em;min-height:36px;padding:4px 8px}.sugi{padding:10px 0;border-top:1px solid var(--line)}.sugi.done p{opacity:.55;text-decoration:line-through}.sugi p{margin:2px 0 6px;white-space:pre-wrap}.sugi .row button{min-height:34px;padding:4px 12px;font-size:13px}
 .disc{font-size:13px;color:var(--mute);border-left:3px solid var(--y);padding-left:10px;margin-top:16px}
 dialog{border:0;border-radius:16px;padding:20px;max-width:520px;width:calc(100% - 32px);background:var(--bg);color:var(--ink)}
 dialog::backdrop{background:rgba(0,0,0,.5)}
@@ -188,6 +189,7 @@ body.out #login{display:block}body.out #app,body.out nav,body.out .acct{display:
     <a href="#checkin" data-v="checkin">How I feel</a>
     <a href="#insights" data-v="insights">Insights &amp; ask</a>
     <a href="#profile" data-v="profile">My health</a>
+    <a href="#admin" data-v="admin" id="adminTab" hidden>Admin</a>
   </nav>
 </div></header>
 
@@ -355,6 +357,22 @@ body.out #login{display:block}body.out #app,body.out nav,body.out .acct{display:
       <div class="row" style="margin-top:8px"><input id="pAdd" placeholder="Add a food, e.g. tomato" style="flex:1 1 160px"><button class="alt" id="addSus">Add</button></div>
       <div class="row" style="margin-top:18px"><button id="psave">Save profile</button><span id="pmsg" class="mute"></span></div>
     </div>
+  </div>
+</section>
+<section id="v-admin">
+  <div class="card">
+    <div class="row" style="justify-content:space-between"><h2 style="margin:0">Admin</h2><button class="alt" id="admRefresh" type="button" style="min-height:36px;padding:4px 12px">Refresh</button></div>
+    <p class="mute" id="admMsg" style="margin:6px 0 0">Only you can see this page.</p>
+    <div class="stats" id="admStats" style="margin-top:12px"></div>
+  </div>
+  <div class="card">
+    <h3>People</h3>
+    <p class="mute" style="margin:0 0 8px">Claude requests today and in the last 7 days. Set a person's own daily limit, or 0 to block them. Leave it empty for the normal limit.</p>
+    <div class="scroll"><table class="stack" id="admPeople"></table></div>
+  </div>
+  <div class="card">
+    <h3>Suggestions</h3>
+    <div id="admSug"></div>
   </div>
 </section>
 </main>
